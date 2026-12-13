@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "discipline": "postgresql",
+  "template": "kryovox/postgresql-start-template",
+  "student": "GrinkoMaria",
+  "repository": "GrinkoMaria/Database-design"
+}
