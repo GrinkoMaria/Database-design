@@ -1,0 +1,57 @@
+# .editorconfig
+# Единые настройки форматирования для всех редакторов.
+# Подробнее: https://editorconfig.org
+
+# Корневой файл — не искать .editorconfig выше по дереву
+root = true
+
+# Универсальные настройки для всех файлов
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# SQL-файлы — отступ 4 пробела
+[*.sql]
+indent_style = space
+indent_size = 4
+
+# Markdown — отступ 2 пробела (стандарт для README и документации)
+[*.md]
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = false
+
+# JSON — отступ 2 пробела
+[*.json]
+indent_style = space
+indent_size = 2
+
+# YAML — отступ 2 пробела
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+# Shell-скрипты
+[*.sh]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+
+# Файлы настроек Git
+[.gitignore]
+indent_style = space
+indent_size = 2
+
+[.gitattributes]
+indent_style = space
+indent_size = 2
+
+# CSV и другие табличные данные — без изменения отступов
+[*.{csv,tsv}]
+indent_style = unset
+trim_trailing_whitespace = false
+insert_final_newline = false
