@@ -2,19 +2,14 @@
 -- Проект: Управление кинотеатром
 -- Дополнительные ограничения и индексы
 
--- Проверка соответствия зала сеанса и билета
+-- Дополнительное ограничение для сеансов
 ALTER TABLE sessions
 ADD CONSTRAINT uq_sessions_session_hall
 UNIQUE (session_id, hall_id);
 
-ALTER TABLE tickets
-ADD CONSTRAINT fk_ticket_session_hall
-FOREIGN KEY (session_id, hall_id)
-REFERENCES sessions (session_id, hall_id);
-
--- Одно место на сеанс можно продать только один раз
+-- Одно место на один сеанс можно продать только один раз
 CREATE UNIQUE INDEX uq_active_ticket_seat
-ON tickets (session_id, hall_id, row_number, seat_number)
+ON tickets (session_id, seat_id)
 WHERE status = 'Продан';
 
 -- Индекс для поиска сеансов по времени

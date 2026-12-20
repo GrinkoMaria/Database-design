@@ -19,6 +19,7 @@ JOIN halls ON sessions.hall_id = halls.hall_id
 WHERE sessions.status = 'Запланирован'
 ORDER BY sessions.start_time;
 
+
 -- 2. Свободные места на первом сеансе
 SELECT
     seats.row_number,
@@ -33,12 +34,11 @@ WHERE sessions.session_id = 1
       SELECT 1
       FROM tickets
       WHERE tickets.session_id = sessions.session_id
-        AND tickets.hall_id = seats.hall_id
-        AND tickets.row_number = seats.row_number
-        AND tickets.seat_number = seats.seat_number
+        AND tickets.seat_id = seats.seat_id
         AND tickets.status = 'Продан'
   )
 ORDER BY seats.row_number, seats.seat_number;
+
 
 -- 3. Отчет по выручке
 SELECT
@@ -49,6 +49,7 @@ FROM tickets
 WHERE status IN ('Продан', 'Использован')
 GROUP BY DATE(sale_date)
 ORDER BY sale_day;
+
 
 -- 4. Отчет по заполняемости сеансов
 SELECT
@@ -71,9 +72,7 @@ JOIN halls ON sessions.hall_id = halls.hall_id
 JOIN seats ON seats.hall_id = halls.hall_id
 LEFT JOIN tickets
     ON tickets.session_id = sessions.session_id
-    AND tickets.hall_id = seats.hall_id
-    AND tickets.row_number = seats.row_number
-    AND tickets.seat_number = seats.seat_number
+    AND tickets.seat_id = seats.seat_id
 GROUP BY
     sessions.session_id,
     movies.title,

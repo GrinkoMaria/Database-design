@@ -79,13 +79,10 @@ BEGIN
         WHERE session_id = test_ticket.session_id;
 
         INSERT INTO tickets
-        (session_id, hall_id, row_number, seat_number,
-         viewer_id, employee_id, price, status)
+        (session_id, seat_id, viewer_id, employee_id, price, status)
         VALUES (
             test_ticket.session_id,
-            test_ticket.hall_id,
-            test_ticket.row_number,
-            test_ticket.seat_number,
+            test_ticket.seat_id,
             test_ticket.viewer_id,
             test_ticket.employee_id,
             test_ticket.price,
@@ -167,13 +164,10 @@ BEGIN
 
     BEGIN
         INSERT INTO tickets
-        (session_id, hall_id, row_number, seat_number,
-         viewer_id, employee_id, price, status)
+        (session_id, seat_id, viewer_id, employee_id, price, status)
         VALUES (
             test_ticket.session_id,
-            test_ticket.hall_id,
-            test_ticket.row_number,
-            test_ticket.seat_number,
+            test_ticket.seat_id,
             test_ticket.viewer_id,
             test_ticket.employee_id,
             test_ticket.price,
@@ -207,32 +201,29 @@ BEGIN
     ORDER BY ticket_id
     LIMIT 1;
 
-    SELECT
-        seats.row_number,
-        seats.seat_number
+    SELECT seats.seat_id
     INTO free_seat
     FROM seats
-    WHERE seats.hall_id = test_ticket.hall_id
+    WHERE seats.hall_id = (
+        SELECT sessions.hall_id
+        FROM sessions
+        WHERE sessions.session_id = test_ticket.session_id
+    )
       AND NOT EXISTS (
           SELECT 1
           FROM tickets
           WHERE tickets.session_id = test_ticket.session_id
-            AND tickets.hall_id = seats.hall_id
-            AND tickets.row_number = seats.row_number
-            AND tickets.seat_number = seats.seat_number
+            AND tickets.seat_id = seats.seat_id
             AND tickets.status = 'Продан'
       )
     LIMIT 1;
 
     BEGIN
         INSERT INTO tickets
-        (session_id, hall_id, row_number, seat_number,
-         viewer_id, employee_id, price, status)
+        (session_id, seat_id, viewer_id, employee_id, price, status)
         VALUES (
             test_ticket.session_id,
-            test_ticket.hall_id,
-            free_seat.row_number,
-            free_seat.seat_number,
+            free_seat.seat_id,
             test_ticket.viewer_id,
             test_ticket.employee_id,
             -100,

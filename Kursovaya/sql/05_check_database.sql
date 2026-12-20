@@ -43,8 +43,8 @@ SELECT
     tickets.ticket_id,
     movies.title AS movie,
     halls.name AS hall,
-    tickets.row_number,
-    tickets.seat_number,
+    seats.row_number,
+    seats.seat_number,
     viewers.full_name AS viewer,
     employees.full_name AS employee,
     tickets.price,
@@ -52,7 +52,8 @@ SELECT
 FROM tickets
 JOIN sessions ON tickets.session_id = sessions.session_id
 JOIN movies ON sessions.movie_id = movies.movie_id
-JOIN halls ON tickets.hall_id = halls.hall_id
+JOIN seats ON tickets.seat_id = seats.seat_id
+JOIN halls ON seats.hall_id = halls.hall_id
 LEFT JOIN viewers ON tickets.viewer_id = viewers.viewer_id
 JOIN employees ON tickets.employee_id = employees.employee_id
 ORDER BY tickets.ticket_id;

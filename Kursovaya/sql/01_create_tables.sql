@@ -46,6 +46,7 @@ CREATE TABLE halls (
 );
 
 CREATE TABLE seats (
+    seat_id INTEGER GENERATED ALWAYS AS IDENTITY UNIQUE,
     hall_id INTEGER NOT NULL REFERENCES halls(hall_id),
     row_number INTEGER NOT NULL,
     seat_number INTEGER NOT NULL,
@@ -89,17 +90,12 @@ CREATE TABLE sessions (
 CREATE TABLE tickets (
     ticket_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     session_id INTEGER NOT NULL REFERENCES sessions(session_id),
-    hall_id INTEGER NOT NULL,
-    row_number INTEGER NOT NULL,
-    seat_number INTEGER NOT NULL,
+    seat_id INTEGER NOT NULL REFERENCES seats(seat_id),
     viewer_id INTEGER REFERENCES viewers(viewer_id),
     employee_id INTEGER NOT NULL REFERENCES employees(employee_id),
     price NUMERIC(10, 2) NOT NULL,
     sale_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     status VARCHAR(30) NOT NULL DEFAULT 'Продан',
-
-    FOREIGN KEY (hall_id, row_number, seat_number)
-        REFERENCES seats(hall_id, row_number, seat_number),
 
     CHECK (price >= 0),
     CHECK (status IN ('Продан', 'Возвращен', 'Использован'))

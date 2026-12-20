@@ -42,6 +42,17 @@ BEGIN
     FROM sessions
     WHERE session_id = NEW.session_id;
 
+    -- Место должно находиться в зале выбранного сеанса
+    IF NOT EXISTS (
+        SELECT 1
+        FROM sessions s
+        JOIN seats st ON st.seat_id = NEW.seat_id
+        WHERE s.session_id = NEW.session_id
+          AND s.hall_id = st.hall_id
+    ) THEN
+        RAISE EXCEPTION 'Место не принадлежит залу выбранного сеанса';
+    END IF;
+
     -- Нельзя продать билет на отменённый сеанс
     IF NEW.status = 'Продан' AND session_status = 'Отменен' THEN
         RAISE EXCEPTION 'Нельзя продать билет на отменённый сеанс';

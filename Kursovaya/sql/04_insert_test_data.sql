@@ -95,62 +95,69 @@ VALUES
 );
 
 -- 9. Билеты
+
+-- Билет на первый сеанс
 INSERT INTO tickets
-(session_id, hall_id, row_number, seat_number,
- viewer_id, employee_id, price, status)
+(session_id, seat_id, viewer_id, employee_id, price, status)
 SELECT
     sessions.session_id,
-    sessions.hall_id,
-    1,
-    1,
+    seats.seat_id,
     viewers.viewer_id,
     employees.employee_id,
     400,
     'Продан'
 FROM sessions
+JOIN seats
+    ON seats.hall_id = sessions.hall_id
 JOIN viewers ON viewers.phone = '+79990000001'
 JOIN employees ON employees.personnel_number = 'EMP001'
 WHERE sessions.start_time = '2026-12-10 12:00'
   AND sessions.hall_id = (
       SELECT hall_id FROM halls WHERE name = 'Зал №1'
-  );
+  )
+  AND seats.row_number = 1
+  AND seats.seat_number = 1;
 
+-- Билет на второй сеанс
 INSERT INTO tickets
-(session_id, hall_id, row_number, seat_number,
- viewer_id, employee_id, price, status)
+(session_id, seat_id, viewer_id, employee_id, price, status)
 SELECT
     sessions.session_id,
-    sessions.hall_id,
-    1,
-    2,
+    seats.seat_id,
     viewers.viewer_id,
     employees.employee_id,
     500,
     'Продан'
 FROM sessions
+JOIN seats
+    ON seats.hall_id = sessions.hall_id
 JOIN viewers ON viewers.phone = '+79990000002'
 JOIN employees ON employees.personnel_number = 'EMP001'
 WHERE sessions.start_time = '2026-12-10 15:00'
   AND sessions.hall_id = (
       SELECT hall_id FROM halls WHERE name = 'Зал №1'
-  );
+  )
+  AND seats.row_number = 1
+  AND seats.seat_number = 2;
 
+-- Билет на третий сеанс
 INSERT INTO tickets
-(session_id, hall_id, row_number, seat_number,
- viewer_id, employee_id, price, status)
+(session_id, seat_id, viewer_id, employee_id, price, status)
 SELECT
     sessions.session_id,
-    sessions.hall_id,
-    1,
-    1,
+    seats.seat_id,
     viewers.viewer_id,
     employees.employee_id,
     350,
     'Продан'
 FROM sessions
+JOIN seats
+    ON seats.hall_id = sessions.hall_id
 JOIN viewers ON viewers.phone = '+79990000003'
 JOIN employees ON employees.personnel_number = 'EMP002'
 WHERE sessions.start_time = '2026-12-10 12:00'
   AND sessions.hall_id = (
       SELECT hall_id FROM halls WHERE name = 'Зал №2'
-  );
+  )
+  AND seats.row_number = 1
+  AND seats.seat_number = 1;
