@@ -1,5 +1,169 @@
 
 -- Проект: Управление кинотеатром
+-- Проверка данных и связей между таблицами
+
+-- 1. Проверка фильмов и жанров
+SELECT
+    movies.movie_id,
+    movies.title,
+    genres.name AS genre,
+    movies.duration,
+    movies.age_rating
+FROM movies
+JOIN genres ON movies.genre_id = genres.genre_id
+ORDER BY movies.movie_id;
+
+-- 2. Проверка залов
+SELECT
+    halls.hall_id,
+    halls.name AS hall_name,
+    types.name AS hall_type,
+    halls.rows_count,
+    halls.seats_per_row
+FROM halls
+JOIN types ON halls.type_id = types.type_id
+ORDER BY halls.hall_id;
+
+-- 3. Проверка сеансов
+SELECT
+    sessions.session_id,
+    movies.title AS movie,
+    halls.name AS hall,
+    sessions.start_time,
+    sessions.end_time,
+    sessions.base_price,
+    sessions.status
+FROM sessions
+JOIN movies ON sessions.movie_id = movies.movie_id
+JOIN halls ON sessions.hall_id = halls.hall_id
+ORDER BY sessions.start_time;
+
+-- 4. Проверка билетов
+SELECT
+    tickets.ticket_id,
+    movies.title AS movie,
+    halls.name AS hall,
+    seats.row_number,
+    seats.seat_number,
+    viewers.full_name AS viewer,
+    employees.full_name AS employee,
+    tickets.price,
+    tickets.status
+FROM tickets
+JOIN sessions ON tickets.session_id = sessions.session_id
+JOIN movies ON sessions.movie_id = movies.movie_id
+JOIN seats ON tickets.seat_id = seats.seat_id
+JOIN halls ON seats.hall_id = halls.hall_id
+LEFT JOIN viewers ON tickets.viewer_id = viewers.viewer_id
+JOIN employees ON tickets.employee_id = employees.employee_id
+ORDER BY tickets.ticket_id;
+
+-- 5. Количество записей во всех таблицах
+SELECT 'Жанры' AS table_name, COUNT(*) AS records FROM genres
+UNION ALL
+SELECT 'Типы', COUNT(*) FROM types
+UNION ALL
+SELECT 'Фильмы', COUNT(*) FROM movies
+UNION ALL
+SELECT 'Залы', COUNT(*) FROM halls
+UNION ALL
+SELECT 'Места', COUNT(*) FROM seats
+UNION ALL
+SELECT 'Зрители', COUNT(*) FROM viewers
+UNION ALL
+SELECT 'Сотрудники', COUNT(*) FROM employees
+UNION ALL
+SELECT 'Сеансы', COUNT(*) FROM sessions
+UNION ALL
+SELECT 'Билеты', COUNT(*) FROM tickets;
+
+
+----------------------------------------------------
+
+-- Проект: Управление кинотеатром
+-- Основные запросы и отчеты
+
+-- 1. Афиша и расписание сеансов
+SELECT
+    movies.title AS movie,
+    genres.name AS genre,
+    movies.age_rating,
+    movies.duration,
+    halls.name AS hall,
+    sessions.start_time,
+    sessions.end_time,
+    sessions.base_price
+FROM sessions
+JOIN movies ON sessions.movie_id = movies.movie_id
+JOIN genres ON movies.genre_id = genres.genre_id
+JOIN halls ON sessions.hall_id = halls.hall_id
+WHERE sessions.status = 'Запланирован'
+ORDER BY sessions.start_time;
+
+
+-- 2. Свободные места на первом сеансе
+SELECT
+    seats.row_number,
+    seats.seat_number,
+    types.name AS seat_type,
+    sessions.base_price * types.price_coefficient AS ticket_price
+FROM sessions
+JOIN seats ON seats.hall_id = sessions.hall_id
+JOIN types ON seats.type_id = types.type_id
+WHERE sessions.session_id = 1
+  AND NOT EXISTS (
+      SELECT 1
+      FROM tickets
+      WHERE tickets.session_id = sessions.session_id
+        AND tickets.seat_id = seats.seat_id
+        AND tickets.status = 'Продан'
+  )
+ORDER BY seats.row_number, seats.seat_number;
+
+
+-- 3. Отчет по выручке
+SELECT
+    DATE(sale_date) AS sale_day,
+    COUNT(*) AS tickets_sold,
+    SUM(price) AS total_revenue
+FROM tickets
+WHERE status IN ('Продан', 'Использован')
+GROUP BY DATE(sale_date)
+ORDER BY sale_day;
+
+
+-- 4. Отчет по заполняемости сеансов
+SELECT
+    sessions.session_id,
+    movies.title AS movie,
+    halls.name AS hall,
+    COUNT(seats.seat_number) AS total_seats,
+    COUNT(tickets.ticket_id) FILTER (
+        WHERE tickets.status IN ('Продан', 'Использован')
+    ) AS occupied_seats,
+    ROUND(
+        100.0 * COUNT(tickets.ticket_id) FILTER (
+            WHERE tickets.status IN ('Продан', 'Использован')
+        ) / NULLIF(COUNT(seats.seat_number), 0),
+        2
+    ) AS occupancy_percent
+FROM sessions
+JOIN movies ON sessions.movie_id = movies.movie_id
+JOIN halls ON sessions.hall_id = halls.hall_id
+JOIN seats ON seats.hall_id = halls.hall_id
+LEFT JOIN tickets
+    ON tickets.session_id = sessions.session_id
+    AND tickets.seat_id = seats.seat_id
+GROUP BY
+    sessions.session_id,
+    movies.title,
+    halls.name
+ORDER BY sessions.session_id;
+
+------------------------------------------------------
+
+
+-- Проект: Управление кинотеатром
 -- Проверка бизнес-правил базы данных
 
 -- Восстанавливаем первоначальное расписание первого сеанса
